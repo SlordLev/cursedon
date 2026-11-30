@@ -989,7 +989,10 @@ const catalogo = typeof CATALOGO_OBJETOS !== "undefined" && CATALOGO_OBJETOS && 
 const objetoPorNombre = new Map(catalogo ? catalogo.objetos.map((o) => [o.n, o]) : []);
 
 /* objetos: { n, cant, r }, con r = "" (la rareza del objeto) o una de RAREZAS. */
-const buzon = { para: "uno", elegido: null, objetos: [], version: 0, vista: 0, enviando: false };
+// Varios (29/11/2026, pedido del usuario): una carta igual para los jugadores que se elijan, mandada de a
+// una con "enviar" (sin cambios en Buzon.js). Los que fallan quedan en la lista para reintentar.
+const VARIOS_MAX = 50;
+const buzon = { para: "uno", elegido: null, varios: [], objetos: [], version: 0, vista: 0, enviando: false };
 
 const nota = (texto) => el("p", { class: "nota" }, texto);
 const sinTildes = (texto) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -1027,10 +1030,56 @@ function regaloDe(carta) {
 function ponerPara(para) {
   buzon.para = para;
   $("bz-para-uno").setAttribute("aria-pressed", String(para === "uno"));
+  $("bz-para-varios").setAttribute("aria-pressed", String(para === "varios"));
   $("bz-para-todos").setAttribute("aria-pressed", String(para === "todos"));
-  $("bz-zona-uno").hidden = para !== "uno";
+  $("bz-zona-uno").hidden = para === "todos";
+  $("bz-zona-varios").hidden = para !== "varios";
   $("bz-zona-todos").hidden = para !== "todos";
   $("bz-pendientes").hidden = para !== "uno";
+  // Los resultados de una busqueda tienen el boton del modo anterior (Elegir / Agregar).
+  buzon.vista++;
+  buzon.elegido = null;
+  $("bz-resultados").replaceChildren();
+  $("bz-pendientes").replaceChildren();
+  pintarVarios();
+}
+
+// ---- varios
+
+function agregarDestino(destino) {
+  if (buzon.varios.some((d) => d.id === destino.id)) {
+    avisar((destino.nombre || corto(destino.id)) + " ya está en la lista.", "mal");
+    return;
+  }
+  if (buzon.varios.length >= VARIOS_MAX) {
+    avisar("Como mucho " + VARIOS_MAX + " jugadores por vez. Para más, «Todos».", "mal");
+    return;
+  }
+  buzon.varios.push(destino);
+  pintarVarios();
+  $("bz-buscar").value = "";
+  $("bz-resultados").replaceChildren();
+  $("bz-buscar").focus();
+}
+
+function quitarDestino(destino) {
+  buzon.varios = buzon.varios.filter((d) => d.id !== destino.id);
+  pintarVarios();
+}
+
+function pintarVarios() {
+  const n = buzon.varios.length;
+  $("bz-cuenta-varios").textContent = n ? n + (n === 1 ? " jugador" : " jugadores") + " de " + VARIOS_MAX : "";
+  $("bz-varios").replaceChildren(...(n ? buzon.varios.map((d) => el("article", { class: "tarjeta" },
+    el("div", { class: "cabecera-tarjeta" },
+      el("strong", null, d.nombre || "Sin perfil"),
+      d.nivel ? el("span", { class: "suave" }, "Nivel " + d.nivel) : null,
+      d.error ? el("span", { class: "etiqueta mal" }, "No le llegó") : null),
+    d.error ? el("p", { class: "nota error" }, d.error) : null,
+    el("p", { class: "mono" }, d.id),
+    el("div", { class: "botones-tarjeta" },
+      el("button", { type: "button", class: "btn", onclick: () => quitarDestino(d) }, "Quitar"))))
+    : [nota("Buscá a cada jugador por nombre (o pegá su Player ID) y tocá «Agregar».")]));
 }
 
 // ---- a quien
@@ -1056,7 +1105,9 @@ async function buscarDestino() {
         if (fallo.codigo !== "no_existe") throw fallo;
       }
       if (vista !== buzon.vista) return;
-      elegirDestino(perfil ? { id: texto, nombre: String(perfil.nombre || ""), nivel: perfil.nivel || 0 } : { id: texto, nombre: "", nivel: 0, sinPerfil: true });
+      const porId = perfil ? { id: texto, nombre: String(perfil.nombre || ""), nivel: perfil.nivel || 0 } : { id: texto, nombre: "", nivel: 0, sinPerfil: true };
+      if (buzon.para === "varios") agregarDestino(porId);
+      else elegirDestino(porId);
       return;
     }
     const { perfiles } = await llamar(PERFILES, "buscar", { texto }, true);
@@ -1077,7 +1128,10 @@ function tarjetaPerfil(p) {
       el("span", { class: "suave" }, "Nivel " + destino.nivel),
       p.clan ? el("span", { class: "etiqueta" }, String(p.clan)) : null),
     el("div", { class: "botones-tarjeta" },
-      el("button", { type: "button", class: "btn", onclick: () => elegirDestino(destino) }, "Elegir")));
+      buzon.para === "varios"
+        ? el("button", { type: "button", class: "btn", disabled: buzon.varios.some((d) => d.id === destino.id) ? "" : null, onclick: () => agregarDestino(destino) },
+          buzon.varios.some((d) => d.id === destino.id) ? "Ya está" : "Agregar")
+        : el("button", { type: "button", class: "btn", onclick: () => elegirDestino(destino) }, "Elegir")));
 }
 
 function elegirDestino(destino) {
@@ -1267,6 +1321,10 @@ function leerCarta() {
     if (!buzon.elegido) return { error: "Elegí a quién va: buscalo por nombre o pegá su Player ID.", campo: "bz-buscar" };
     return { carta, datos: { para: buzon.elegido.id, nombre: buzon.elegido.nombre || "", carta } };
   }
+  if (buzon.para === "varios") {
+    if (!buzon.varios.length) return { error: "Agregá al menos un jugador a la lista.", campo: "bz-buscar" };
+    return { carta, varios: buzon.varios.slice() };
+  }
   const textoDias = $("bz-dias").value.trim();
   const dias = textoDias === "" ? 30 : Number(textoDias);
   if (!Number.isInteger(dias) || dias < 0 || dias > CARTA_DIAS_MAX) return { error: "Los días van de 0 a " + CARTA_DIAS_MAX + ".", campo: "bz-dias" };
@@ -1285,10 +1343,14 @@ function revisarCarta(evento) {
   }
   const { carta } = leida;
   const todos = buzon.para === "todos";
+  const varios = leida.varios || null;
   const destino = buzon.elegido;
   const filas = [];
   const fila = (titulo, valor, clase) => filas.push(el("dt", null, titulo), el("dd", clase ? { class: clase } : null, valor));
-  fila("Para", todos ? "TODOS los jugadores" : (destino.nombre || "Sin perfil") + " · " + corto(destino.id), todos ? "para-todos" : null);
+  const nombreDe = (d) => d.nombre || corto(d.id);
+  fila("Para", todos ? "TODOS los jugadores"
+    : varios ? varios.length + (varios.length === 1 ? " jugador: " : " jugadores: ") + varios.map(nombreDe).join(", ")
+    : (destino.nombre || "Sin perfil") + " · " + corto(destino.id), todos ? "para-todos" : null);
   fila("Título", carta.titulo);
   if (carta.mensaje) fila("Mensaje", carta.mensaje, "cita");
   fila("Regalo", regaloDe(carta));
@@ -1299,8 +1361,9 @@ function revisarCarta(evento) {
     el("h2", null, todos ? "¿Mandar esta carta a todos?" : "¿Mandar esta carta?"),
     el("dl", { class: "datos" }, ...filas),
     todos ? el("p", null, "La recibe cada jugador una vez, también los que entren mientras dure. Quitarla después no le saca nada a quien ya la recibió.") : null,
-    el("button", { type: "button", class: "btn grande " + (todos ? "peligro" : "primario"), onclick: () => { cerrarHoja(); enviarCarta(leida, todos, destino); } },
-      todos ? "Sí, mandarla a todos" : "Mandar a " + (destino.nombre || corto(destino.id))),
+    varios ? el("p", null, "Le llega una carta igual a cada uno. Se manda de a uno: si alguno falla, queda en la lista para reintentar.") : null,
+    el("button", { type: "button", class: "btn grande " + (todos ? "peligro" : "primario"), onclick: () => { cerrarHoja(); if (varios) enviarAVarios(leida); else enviarCarta(leida, todos, destino); } },
+      todos ? "Sí, mandarla a todos" : varios ? "Mandar a " + varios.length + (varios.length === 1 ? " jugador" : " jugadores") : "Mandar a " + (destino.nombre || corto(destino.id))),
     el("button", { type: "button", class: "btn", autofocus: true, onclick: cerrarHoja }, "Cancelar"),
   );
 }
@@ -1330,6 +1393,52 @@ async function enviarCarta(leida, todos, destino) {
   } catch (fallo) {
     if (["sin_conexion", "caido", "script_error", "servidor"].includes(fallo.codigo)) avisar(mensajeDe(fallo) + " Mirá el historial antes de mandarla de nuevo.", "mal");
     else avisarFallo(fallo);
+  } finally {
+    buzon.enviando = false;
+    boton.disabled = false;
+    boton.textContent = "Revisar y enviar";
+    if (sesion.token) cargarHistorial();
+  }
+}
+
+/** Varios: una llamada "enviar" por jugador, en orden. Los que llegan salen de la lista; los que no, quedan con el motivo. */
+async function enviarAVarios(leida) {
+  if (buzon.enviando) return;
+  buzon.enviando = true;
+  const boton = $("bz-revisar");
+  boton.disabled = true;
+  const lista = leida.varios;
+  const llegaron = [];
+  const fallaron = [];
+  try {
+    if (leida.carta.objetos.some((o) => o.r) && buzon.version < BUZON_CON_RAREZA) {
+      await llamarBuzon("soyAdmin", null, true);
+      if (buzon.version < BUZON_CON_RAREZA) {
+        avisar("El script Buzon publicado es viejo y no guarda la rareza: recibirían la pieza normal. Hay que publicar Buzon.js. No se mandó nada.", "mal");
+        return;
+      }
+    }
+    for (let i = 0; i < lista.length; i++) {
+      const d = lista[i];
+      boton.textContent = "Mandando " + (i + 1) + " de " + lista.length + "…";
+      try {
+        // Igual que con uno: no se repite sola (si la respuesta se pierde, la carta pudo haber llegado).
+        await llamarBuzon("enviar", { para: d.id, nombre: d.nombre || "", carta: leida.carta });
+        llegaron.push(d);
+      } catch (fallo) {
+        const dudosa = ["sin_conexion", "caido", "script_error", "servidor"].includes(fallo.codigo);
+        fallaron.push(Object.assign({}, d, { error: mensajeDe(fallo) + (dudosa ? " Puede haberle llegado: mirá el historial antes de reintentar." : "") }));
+      }
+    }
+    buzon.varios = buzon.varios.filter((d) => !llegaron.some((x) => x.id === d.id))
+      .map((d) => fallaron.find((x) => x.id === d.id) || d);
+    pintarVarios();
+    if (!fallaron.length) {
+      avisar("Carta mandada a " + llegaron.length + (llegaron.length === 1 ? " jugador." : " jugadores."), "bien");
+      limpiarCarta();
+    } else {
+      avisar("Llegó a " + llegaron.length + " de " + lista.length + ". No llegó a: " + fallaron.map((d) => d.nombre || corto(d.id)).join(", ") + " (siguen en la lista).", "mal");
+    }
   } finally {
     buzon.enviando = false;
     boton.disabled = false;
@@ -1679,6 +1788,7 @@ function conectar() {
   $("j-actualizar").addEventListener("click", cargarVetos);
 
   $("bz-para-uno").addEventListener("click", () => ponerPara("uno"));
+  $("bz-para-varios").addEventListener("click", () => ponerPara("varios"));
   $("bz-para-todos").addEventListener("click", () => ponerPara("todos"));
   $("bz-buscar-ir").addEventListener("click", buscarDestino);
   // Enter en la busqueda busca; no abre la revision de la carta.
