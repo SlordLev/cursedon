@@ -279,9 +279,12 @@ main { flex: 1; min-height: 0; overflow: auto; }
 /* ---- Buzon ---- */
 
 .btn.ancho { width: 100%; margin-bottom: 12px; }
-.segmento { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
-.segmento .btn { border-radius: 8px 0 0 8px; }
-.segmento .btn + .btn { border-left: 0; border-radius: 0 8px 8px 0; }
+.segmento { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 12px; }
+.segmento .btn { border-radius: 0; }
+.segmento .btn:first-child { border-radius: 8px 0 0 8px; }
+.segmento .btn:last-child { border-radius: 0 8px 8px 0; }
+.segmento .btn + .btn { border-left: 0; }
+.cabecera-lista { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 14px 0 8px; }
 .segmento .btn[aria-pressed="true"] { background: var(--violeta); border-color: var(--violeta); color: #17101f; font-weight: 600; }
 #bz-zona-uno .campo { margin-bottom: 4px; }
 #bz-resultados { margin: 8px 0 12px; }

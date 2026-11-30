@@ -138,7 +138,8 @@
         <h2>Nueva carta</h2>
         <form id="form-carta" novalidate>
           <div class="segmento" role="group" aria-label="Para quién">
-            <button type="button" id="bz-para-uno" class="btn" aria-pressed="true">Un jugador</button>
+            <button type="button" id="bz-para-uno" class="btn" aria-pressed="true">Uno</button>
+            <button type="button" id="bz-para-varios" class="btn" aria-pressed="false">Varios</button>
             <button type="button" id="bz-para-todos" class="btn" aria-pressed="false">Todos</button>
           </div>
           <div id="bz-zona-uno">
@@ -148,6 +149,13 @@
               <button type="button" id="bz-buscar-ir" class="btn">Buscar</button>
             </div>
             <div id="bz-resultados" class="lista"></div>
+            <div id="bz-zona-varios" hidden>
+              <div class="cabecera-lista">
+                <strong>Van a recibirla</strong>
+                <span id="bz-cuenta-varios" class="suave"></span>
+              </div>
+              <div id="bz-varios" class="lista"></div>
+            </div>
           </div>
           <div id="bz-zona-todos" hidden>
             <div class="dos-columnas">
