@@ -1,6 +1,6 @@
 // Generado por Tools/generar_catalogo_panel.py desde AllItems.asset. No editar a mano.
 // n: itemName (el id de la carta). g: grupo. r: rareza base del equipo (0 Común ... 3 Legendario).
-const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
+const CATALOGO_OBJETOS = { generado: "2026-12-07", objetos: [
   {"n": "Adventurer Dagger", "g": "Equipo", "r": 0},
   {"n": "Alabarda de Hielo", "g": "Equipo", "r": 2},
   {"n": "Anillo de Calavera", "g": "Equipo", "r": 2},
@@ -13,6 +13,7 @@ const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
   {"n": "Anillo del Jinete Calabaza", "g": "Equipo", "r": 2},
   {"n": "Anillo del Juramento Quebrado", "g": "Equipo", "r": 3},
   {"n": "Anillo del Reflector", "g": "Equipo", "r": 2},
+  {"n": "Anillo del Trineo", "g": "Equipo", "r": 3},
   {"n": "Anillo del Último Brote", "g": "Equipo", "r": 1},
   {"n": "Arco de Caza", "g": "Equipo", "r": 0},
   {"n": "Arco de Caza (mano)", "g": "Equipo", "r": 0},
@@ -24,6 +25,7 @@ const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
   {"n": "Arco de Sangre (mano)", "g": "Equipo", "r": 0},
   {"n": "Arco del Velo", "g": "Equipo", "r": 1},
   {"n": "Arco del Velo (mano)", "g": "Equipo", "r": 0},
+  {"n": "Armadura de los Duendes de Hollín", "g": "Equipo", "r": 0},
   {"n": "Armadura de Valhen", "g": "Equipo", "r": 1},
   {"n": "Armadura del Colmillo", "g": "Equipo", "r": 1},
   {"n": "Armadura del Corazón Marchito", "g": "Equipo", "r": 2},
@@ -61,6 +63,7 @@ const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
   {"n": "Espada del Velo", "g": "Equipo", "r": 1},
   {"n": "Espada del Veredicto", "g": "Equipo", "r": 0},
   {"n": "Espada Orca", "g": "Equipo", "r": 0},
+  {"n": "Filo de la Noche Roja", "g": "Equipo", "r": 2},
   {"n": "Filo del Eclipse", "g": "Equipo", "r": 2},
   {"n": "Filo del Sepulcro", "g": "Equipo", "r": 2},
   {"n": "Fire Ring", "g": "Equipo", "r": 0},
@@ -90,6 +93,7 @@ const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
   {"n": "Dragón Acechador", "g": "Monturas", "r": 3},
   {"n": "Dragón Escarlata", "g": "Monturas", "r": 3},
   {"n": "Huevo de Salamandra Abisal", "g": "Monturas", "r": 2},
+  {"n": "Reno de Nochebuena", "g": "Monturas", "r": 3},
   {"n": "Acero Sombrío", "g": "Objetos"},
   {"n": "Armadura de la Naturaleza", "g": "Objetos"},
   {"n": "Bendición del Corazón", "g": "Objetos"},
@@ -135,6 +139,7 @@ const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
   {"n": "Poción del Olvido", "g": "Objetos"},
   {"n": "Raiz Corrompida", "g": "Objetos"},
   {"n": "Refuerzo de Hierro", "g": "Objetos"},
+  {"n": "Retazo de hollín", "g": "Objetos"},
   {"n": "Runa del Juramento", "g": "Objetos"},
   {"n": "Sello de los Bandidos del Velo", "g": "Objetos"},
   {"n": "Sello Templario", "g": "Objetos"},
@@ -154,10 +159,12 @@ const CATALOGO_OBJETOS = { generado: "2026-11-24", objetos: [
   {"n": "Espada del Legado de los Primeros", "g": "Vestimenta", "r": 3},
   {"n": "Espada Lunar de la Luna Hueca", "g": "Vestimenta", "r": 3},
   {"n": "Guardián de la Luna Hueca", "g": "Vestimenta", "r": 3},
+  {"n": "Guardián de Nochebuena", "g": "Vestimenta", "r": 3},
   {"n": "Heredero del Corazón del Velo", "g": "Vestimenta", "r": 3},
   {"n": "Lanza del Corazón del Velo", "g": "Vestimenta", "r": 3},
   {"n": "Mandoble de la Rosa Marchita", "g": "Vestimenta", "r": 3},
   {"n": "Maza del Juramento Roto", "g": "Vestimenta", "r": 3},
+  {"n": "Pico de Caramelo", "g": "Vestimenta", "r": 3},
   {"n": "Réquiem del Primer Nigromante", "g": "Vestimenta", "r": 3},
   {"n": "Vestimenta de Sound Wizard", "g": "Vestimenta", "r": 3}
 ] };
