@@ -1,6 +1,6 @@
 // Generado por Tools/generar_catalogo_panel.py desde AllItems.asset. No editar a mano.
 // n: itemName (el id de la carta). g: grupo. r: rareza base del equipo (0 Común ... 3 Legendario).
-const CATALOGO_OBJETOS = { generado: "2026-12-07", objetos: [
+const CATALOGO_OBJETOS = { generado: "2026-12-17", objetos: [
   {"n": "Adventurer Dagger", "g": "Equipo", "r": 0},
   {"n": "Alabarda de Hielo", "g": "Equipo", "r": 2},
   {"n": "Anillo de Calavera", "g": "Equipo", "r": 2},
@@ -71,6 +71,7 @@ const CATALOGO_OBJETOS = { generado: "2026-12-07", objetos: [
   {"n": "Guantelete Eléctrico (izquierdo)", "g": "Equipo", "r": 0},
   {"n": "Guanteletes Eléctricos", "g": "Equipo", "r": 3},
   {"n": "Hacha de Hierro Recuperado", "g": "Equipo", "r": 0},
+  {"n": "Hacha del Heraldo", "g": "Equipo", "r": 3},
   {"n": "Hacha Goblin", "g": "Equipo", "r": 0},
   {"n": "Hacha Orca", "g": "Equipo", "r": 0},
   {"n": "Improvised Focus", "g": "Equipo", "r": 0},
@@ -89,10 +90,12 @@ const CATALOGO_OBJETOS = { generado: "2026-12-07", objetos: [
   {"n": "Soul Eater", "g": "Equipo", "r": 3},
   {"n": "Vestimenta del Peregrino", "g": "Equipo", "r": 1},
   {"n": "Último Beso de Hyoika", "g": "Equipo", "r": 3},
-  {"n": "Corcel del Velo", "g": "Monturas", "r": 2},
+  {"n": "Corcel del Velo", "g": "Monturas", "r": 3},
   {"n": "Dragón Acechador", "g": "Monturas", "r": 3},
   {"n": "Dragón Escarlata", "g": "Monturas", "r": 3},
   {"n": "Huevo de Salamandra Abisal", "g": "Monturas", "r": 2},
+  {"n": "La Luna", "g": "Monturas", "r": 3},
+  {"n": "Lobo del Eco", "g": "Monturas", "r": 3},
   {"n": "Reno de Nochebuena", "g": "Monturas", "r": 3},
   {"n": "Acero Sombrío", "g": "Objetos"},
   {"n": "Armadura de la Naturaleza", "g": "Objetos"},
@@ -116,6 +119,7 @@ const CATALOGO_OBJETOS = { generado: "2026-12-07", objetos: [
   {"n": "Glándula del Manantial", "g": "Objetos"},
   {"n": "Insignia del Rey Orco", "g": "Objetos"},
   {"n": "Madera Resistente", "g": "Objetos"},
+  {"n": "Mochila Mágica", "g": "Objetos"},
   {"n": "Nota del mago loco", "g": "Objetos"},
   {"n": "Nucleo de la Putrefacción", "g": "Objetos"},
   {"n": "Núcleo de Raíz Viva", "g": "Objetos"},
